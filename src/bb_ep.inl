@@ -6783,12 +6783,13 @@ int bbepWritePlane(BBEPDISP *pBBEP, int iPlane, int bInvert, int iRefreshType)
 // to the internal framebuffer (e.g. 4.26" 800x480), otherwise the writes
 // are ignored.
     if (pBBEP->iFlags & BBEP_NEEDS_EXTRA_INIT) {
-        if (iRefreshType == REFRESH_FULL) {
-            bbepSendCMDSequence(pBBEP, pBBEP->pInitFull);
-        } else if (iRefreshType == REFRESH_FAST) {
+        // Same fallbacks as bbepRefresh(): without an init sequence the panel would ignore the data
+        if (iRefreshType == REFRESH_PARTIAL && pBBEP->pInitPart) {
+            bbepSendCMDSequence(pBBEP, pBBEP->pInitPart);
+        } else if (iRefreshType != REFRESH_FULL && pBBEP->pInitFast) {
             bbepSendCMDSequence(pBBEP, pBBEP->pInitFast);
         } else {
-            bbepSendCMDSequence(pBBEP, pBBEP->pInitPart);
+            bbepSendCMDSequence(pBBEP, pBBEP->pInitFull);
         }
     }
     if (pBBEP->iFlags & BBEP_2BIT_BW) { // special case for SSD2683 2-bit b/w
